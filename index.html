@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V8GALAXY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&family=Tilt+Prism&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="64x64" href="https://www.v8galaxy.com/logo.png" />
+    <style>
+        
+        /* Blurry background image for the entire website */
+        body {
+            font-family: "Battambang", sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            /* Replace with your own blurry background image URL */
+            background-image: url('https://www.v8galaxy.com/images/1751171883.29.png'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Overlay to make the content readable over the blurry background */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); /* Dark semi-transparent overlay */
+            backdrop-filter: blur(8px); /* Apply a blur effect to the background */
+            z-index: -1;
+        }
+        
+        /* Banner styling for the image slider */
+        .banner-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+        }
+        .banner-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1s ease-in-out;
+            opacity: 0;
+        }
+        .banner-container img.active {
+            opacity: 1;
+        }
+
+        /* Styling for the "Play Game" button with a gold theme */
+        .play-button {
+            background-color: #FFC107;
+            color: #1a1a1a;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        .play-button:hover {
+            background-color: #FFD700;
+        }
+        
+        /* Jackpot container with reduced width to be 1/5 of the banner */
+        .jackpot-container {
+            width: 70%;
+            min-width: 200px; /* Ensures it's not too small on mobile */
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background-color: #1f2937; /* Darker gray for the container */
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+            border: 2px solid #fbbf24; /* Yellow border */
+        }
+
+        @media (max-width: 768px) {
+            .jackpot-container {
+                width: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-gray-900 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-2">
+                <img src="https://www.v8galaxy.com/logo.png" alt="Logo" class="rounded-lg max-w-[200px] h-auto">
+                <span class="text-xl font-bold text-yellow-400"></span>
+            </a>
+            <div id="auth-buttons" class="space-x-4">
+                <button id="login-button" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-2 px-4 rounded-full transition-colors duration-300">ចូលគណនី</button>
+                <button id="signup-button" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-2 px-4 rounded-full transition-colors duration-300">ចុះឈ្មោះ</button>
+            </div>
+            <div id="user-greeting" class="flex items-center space-x-4 hidden">
+                <div class="relative w-10 h-10">
+                    <img id="profileImage" src="https://placehold.co/40x40/cbd5e1/1e293b?text=រូបភាព" alt="រូបតំណាង"
+                         class="w-full h-full rounded-full object-cover border-2 border-gray-400 cursor-pointer">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                </div>
+                <div class="flex flex-col items-start">
+                    <span id="user-name" class="text-yellow-400 text-lg font-bold"></span>
+                    <span class="text-sm text-gray-400">Credit (<span id="user-credit" class="text-green-400 font-bold">$0.00</span>)</span>
+                </div>
+                <button id="add-credit-button" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full transition-colors duration-300">
+                    Add credit
+                </button>
+                <button id="logout-button" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full transition-colors duration-300">ចេញ</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto mt-8 p-4">
+        
+        <div class="banner-container mb-12">
+            <img src="https://www.v8galaxy.com/images/1748331813.v8.05.png" alt="Banner 1" class="active">
+            <img src="https://www.v8galaxy.com/images/1748164383.v8.01.png" alt="Banner 2">
+            <img src="https://www.v8galaxy.com/images/1754711023.v8.png" alt="Banner 3">
+            <img src="https://www.v8galaxy.com/images/1754711023.v8.png" alt="Banner 4">
+        </div>
+        
+        <div class="jackpot-container">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-yellow-400 mb-2" style="font-family: 'Tilt Prism', sans-serif;">
+                JACKPOT
+            </h2>
+            <div class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-widest leading-none mb-2" id="jackpot-amount">
+                $0.00
+            </div>
+            <p class="text-md sm:text-lg text-gray-300">ទឹកប្រាក់សរុប Jackpot</p>
+        </div>
+
+        <marquee behavior="scroll" direction="left" scrollamount="4"
+         onmouseover="this.stop();" onmouseout="this.start();">
+  បន្ថែមទឹកប្រាក់ 5% រាល់ការដាក់ប្រាក់ជារៀងរាល់ថ្ងៃ ប្រូម៉ូសិនថែមជូន 100% សម្រាប់សមាជិកបើកអាខោនថ្មី សម្រាប់ ( បាការ៉ាត់  ស្លុត និង បាញ់ត្រី) ណែនាំមិត្តភក្តិចូលលេងនឹងទទួលបាន20% នៃចំនួនទឹកប្រាក់ដែលភ្ញៀវដាក់ចូលលេងដំបូង ទទួលបានប្រាក់បង្វិលជូន (Rebate) 5% ទៅ 10% ជារៀងរាល់សប្តាហ៍
+</marquee>
+
+
+
+        <h2 class="text-3xl font-bold text-center mb-6 mt-12 text-yellow-400">ហ្គេម JILI</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://img.bdimg.xyz/theme/images/gameIcon/JILI/PirateQueen2.webp?t=1751360873180" alt="JILI Game 1" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">
+                    Pirate Queen 2</h3>
+                <a href="https://jiligames.com/PlusIntro/461?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://img.bdimg.xyz/theme/images/gameIcon/JILI/3ChargeBuffalo.webp?t=1740438678890" alt="JILI Game 2" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">3ChargeBuffalo</h3>
+                <a href="https://jiligames.com/PlusIntro/460?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://img.bdimg.xyz/theme/images/gameIcon/JILI/FortuneCoins.webp?t=1751360893492" alt="JILI Game 3" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Coins</h3>
+                <a href="https://jiligames.com/PlusIntro/523?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/FO3H2QACK3f70a7Yk3LaC0v1z3Q4Oj2OO769U9ix.png" alt="JILI Game 4" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">RomaXDeluxe</h3>
+                <a href="https://jiligames.com/PlusIntro/517?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/5yJUdBrK3HtrgBS6iybXH30IswxQZ9kmCrcTVjH5.png" alt="JILI Game 5" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Treasure Quest</h3>
+                <a href="https://jiligames.com/PlusIntro/307?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/KM0phT1Mg4rwUGFGhbWLY2xQI7Naf4xvqt865BUG.png" alt="JILI Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Golden Bank 2</h3>
+                <a href="https://jiligames.com/PlusIntro/378?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/VW0qytjasKYoKsqhxyk01wwnhUa2O63orsB7yLvm.png" alt="JILI Game 7" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">3LUCKYLION</h3>
+                <a href="https://jiligames.com/PlusIntro/463?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/8lYBJBMzSLs2Rb6DTsHe4h8jmBfVeeUElsE8qbWa.png" alt="JILI Game 8" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Gems3</h3>
+                <a href="https://jiligames.com/PlusIntro/300?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/N0ObtVvimsYAGsfVkhpnDiKjw9MyTd8rH4CpWuCj.png" alt="JILI Game 9" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">TrialofPhoenix</h3>
+                <a href="https://jiligames.com/PlusIntro/208?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/AumHgFmKxZ6LpHgzvK5gqbLZyvgeryiYiGp3uigq.png" alt="JILI Game 10" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">ChargeBuff</h3>
+                <a href="https://jiligames.com/PlusIntro/259?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/6783DU3wFo7b6LxkeDkOLOCLJ15XzCuLc8fNskGA.png" alt="JILI Game 11" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Dabanggg</h3>
+                <a href="https://jiligames.com/PlusIntro/239?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/LGmOw0w4iklkLKXz81LfNjNFjDQw5IlZgRSULqy2.png" alt="JILI Game 12" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Gems2</h3>
+                <a href="https://jiligames.com/PlusIntro/223?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/d3jhadDsYzjki9GA6izGTr7fCV1XKU66NYo3OGk8.png" alt="JILI Game 13" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Happy Taxi</h3>
+                <a href="https://jiligames.com/PlusIntro/116?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://storage.googleapis.com/tada-cdn-asia/All-In-One/production/img/jiliPlusPlayer/games/7hnsYn70DF8p9aAUBr9tPoqMjSDbBxzvNhXdrgle.png" alt="JILI Game 14" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Gems</h3>
+                <a href="https://jiligames.com/PlusIntro/109?showGame=true" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+        </div>
+
+        <h2 class="text-3xl font-bold text-center mt-12 mb-6 text-yellow-400">ហ្គេម Pragmatic Play</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://hideousslots.com/wp-content/uploads/2025/07/Master-Gems-Logo-180x180.png" alt="Pragmatic Play Game 1" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Master Gems</h3>
+                <a href="https://www.pragmaticplay.com/en/games/master-gems/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://images.ctfassets.net/lk540f90jt8y/1beN9HeelfwcpgySPWRP1M/6c3c41a2232883c60cc5b2e8ec99fcab/Gem_Trio_1000x1000_Drops___Wins_EN.png?q=80&w=600" alt="Pragmatic Play Game 2" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">GemTrio</h3>
+                <a href="https://www.pragmaticplay.com/en/games/gem-trio/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://olbgimages.co.uk/storage/gallery/slots/gates-of-hades-slot-thumbnail.png" alt="Pragmatic Play Game 3" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Gates of Hades</h3>
+                <a href="https://www.pragmaticplay.com/en/games/gates-of-hades/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://cdn2.softswiss.net/i/s3/pragmaticexternal/FortuneofAztec.png" alt="Pragmatic Play Game 4" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">FortuneofAztec
+                </h3>
+                <a href="https://www.pragmaticplay.com/en/games/fortune-of-aztec/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://bonkku.com/wp-content/uploads/2025/06/eye-of-spartacus.webp" alt="Pragmatic Play Game 5" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Eye of Spartacus</h3>
+                <a href="https://www.pragmaticplay.com/en/games/eye-of-spartacus/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://ispinix.com/wp-content/uploads/2025/04/Lucky-Phoenix-Pragmatic-Play-slot-logo-270x270.jpg" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Lucky Phoenix
+                </h3>
+                <a href="https://www.pragmaticplay.com/en/games/lucky-phoenix/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+        </div>
+    </main>
+     
+
+            <h2 class="text-3xl font-bold text-center mt-12 mb-6 text-yellow-400">ហ្គេម PG Soft </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://images.ctfassets.net/oc1378ztgx9z/1VOhSOCRXpSu16kIIefCp7/b26bd0562b4ecfe3fb06718fc6b59a5e/pg-soft-buffalo-win_min.jpg?fm=webp" alt="Pragmatic Play Game 1" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Buffalo Win Infinity</h3>
+                <a href="https://www.demoslot.com/free-slots/buffalo-win-infinity-reels-slot-demo/#demo" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://media.leovegas.com/lv/games/bv39w7LZG/dbV3MijdLZxoVo.jpg" alt="Pragmatic Play Game 2" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Ox</h3>
+                <a href="https://www.demoslot.com/free-slots/fortune-ox-slot-demo/#demo" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://images.ctfassets.net/oc1378ztgx9z/4G2PW07hlcubdvJvf0nhmr/48319d5c4b0962af5646a90c93b53427/pgsoft-fortune-rabbit.jpg?fm=webp" alt="Pragmatic Play Game 3" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune Rabbit</h3>
+                <a href="https://www.demoslot.com/free-slots/fortune-rabbit-slot/#demo" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://games.okbet.com/wp-content/uploads/2024/11/Ganesha-Fortune-500x500-1.webp" alt="Pragmatic Play Game 4" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Ganesha Fortune
+                </h3>
+                <a href="https://www.demoslot.com/free-slots/ganesha-fortune-slot-demo/" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://static.casino.guru/pict/989273/Jurassic-Kingdom.png?timestamp=1729854969000&imageDataId=1043834&width=320&height=247" alt="Pragmatic Play Game 5" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Jurassic Kingdom</h3>
+                <a href="https://www.demoslot.com/free-slots/jurassic-kingdom-slot-demo/" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://ispinix.com/wp-content/uploads/2025/04/Lucky-Phoenix-Pragmatic-Play-slot-logo-270x270.jpg" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Lucky Phoenix
+                </h3>
+                <a href="https://www.pragmaticplay.com/en/games/lucky-phoenix/?gamelang=en&cur=USD" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+        </div>
+    </main>
+
+                <h2 class="text-3xl font-bold text-center mt-12 mb-6 text-yellow-400">ហ្គេម Play star </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00155-en-US.png" alt="Pragmatic Play Game 1" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">pyramid of flames</h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00155/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00152-en-US.png" alt="Pragmatic Play Game 2" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">cainshen daddy</h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00152/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00147-en-US.png" alt="Pragmatic Play Game 3" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Treasure of aztec Z</h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00147/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00025-en-US.png" alt="Pragmatic Play Game 4" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">777
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00025/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00107-en-US.png" alt="Pragmatic Play Game 5" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Super boom</h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00107/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00096-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Fortune bull
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00096/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+            <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00104-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">kong fu
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00104/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+                        <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00106-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Wu Xia
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00106/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+                        <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00092-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">tomb Treasuer
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00092/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+                        <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00083-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">My Lord
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00083/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+                        <div class="bg-gray-800 bg-opacity-70 rounded-lg shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105">
+                <img src="https://www.playstar.net/images/logo/PSS-ON-00047-en-US.png" alt="Pragmatic Play Game 6" class="w-full rounded-md mb-4">
+                <h3 class="text-lg font-semibold mb-2">Elephant
+                </h3>
+                <a href="https://download.iplaystar.net/PSS-ON-00047/?access_token=(*--)6e72982bb3f9da8cce7650cde97b53c1&lang=eng&ccy=NON&sm=00&subid=0&fullscr=1&lc=en-US&pm=1&ns=0&origin=https%3a%2f%2fdemo-api.iplaystar.net&anal=&lb=2&stf=0&showver=1" target="_blank" class="play-button">លេងហ្គេម</a>
+            </div>
+        </div>
+    </main>
+
+
+    <div id="login-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-8 w-full max-w-md relative transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <button id="close-modal-button" class="absolute top-4 right-4 text-gray-400 hover:text-gray-200 text-2xl font-bold">&times;</button>
+            <h3 id="modal-title" class="text-2xl font-bold text-center mb-6 text-yellow-400"></h3>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username-input" class="block text-sm font-medium text-gray-200">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                    <input type="text" id="username-input" name="username" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 bg-gray-700 text-white" placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-200">ពាក្យសម្ងាត់</label>
+                    <input type="password" id="password" name="password" class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 bg-gray-700 text-white" placeholder="បញ្ចូលពាក្យសម្ងាត់">
+                </div>
+                <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-2 px-4 rounded-md transition-colors duration-300">ចូលគណនី</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="add-credit-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-gray-800 rounded-lg shadow-xl p-8 w-full max-w-md relative transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <button id="close-add-credit-modal-button" class="absolute top-4 right-4 text-gray-400 hover:text-gray-200 text-2xl font-bold">&times;</button>
+            <h3 class="text-2xl font-bold text-center mb-6 text-yellow-400">បញ្ចូលក្រេឌីត</h3>
+            <form id="add-credit-form">
+                <div class="mb-4">
+                    <label for="credit-amount-input" class="block text-sm font-medium text-gray-200">ចំនួនទឹកប្រាក់ (USD)</label>
+                    <input type="number" id="credit-amount-input" name="amount" min="1" required class="mt-1 block w-full px-3 py-2 border border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 bg-gray-700 text-white" placeholder="បញ្ចូលចំនួនទឹកប្រាក់">
+                </div>
+                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-md transition-colors duration-300">បញ្ចូល</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Banner Slider Logic ---
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.banner-container img');
+            const totalSlides = slides.length;
+
+            function showSlide(index) {
+                slides.forEach((slide) => {
+                    slide.classList.remove('active');
+                });
+                slides[index].classList.add('active');
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                showSlide(currentSlide);
+            }
+
+            // Show the first banner on page load
+            showSlide(currentSlide);
+
+            // Change banner every 5 seconds
+            setInterval(nextSlide, 5000); // 5000ms = 5 seconds
+
+            // --- Jackpot Logic ---
+            const jackpotAmountElement = document.getElementById('jackpot-amount');
+            let currentJackpot = 125134789.25; // Initial value
+
+            function updateJackpot() {
+                // Generate a small, random change to the jackpot
+                const randomChange = (Math.random() - 0.5) * 1000; // Change between -500 and +500
+                currentJackpot += randomChange;
+                // Ensure the jackpot doesn't go below a certain value
+                if (currentJackpot < 125000000) {
+                    currentJackpot = 125000000 + (Math.random() * 1000); // Reset with a small random number
+                }
+
+                jackpotAmountElement.innerText = `$${currentJackpot.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+
+            // Update the jackpot every 10 milliseconds (0.01 seconds)
+            setInterval(updateJackpot, 10);
+
+            // --- Login/Sign Up Modal and UI State Logic ---
+            const authButtonsContainer = document.getElementById('auth-buttons');
+            const userGreetingContainer = document.getElementById('user-greeting');
+            const userNameElement = document.getElementById('user-name');
+            const userCreditElement = document.getElementById('user-credit'); // Get the new credit element
+            const loginButton = document.getElementById('login-button');
+            const signupButton = document.getElementById('signup-button');
+            const logoutButton = document.getElementById('logout-button');
+            const addCreditButton = document.getElementById('add-credit-button'); // New "Add Credit" button
+            const loginModal = document.getElementById('login-modal');
+            const addCreditModal = document.getElementById('add-credit-modal'); // New "Add Credit" modal
+            const closeModalButton = document.getElementById('close-modal-button');
+            const closeAddCreditModalButton = document.getElementById('close-add-credit-modal-button');
+            const modalTitle = document.getElementById('modal-title');
+            const loginForm = document.getElementById('login-form');
+            const addCreditForm = document.getElementById('add-credit-form'); // New "Add Credit" form
+            const usernameInput = document.getElementById('username-input');
+
+            // Variable to hold the user's credit (simulated)
+            let userCredit = 0.00;
+
+            // This function updates the UI based on login status, username, profile picture, and credit
+            function updateUI(isLoggedIn, username = '', profilePicUrl = '', credit = 0.00) {
+                if (isLoggedIn) {
+                    authButtonsContainer.classList.add('hidden');
+                    userGreetingContainer.classList.remove('hidden');
+                    // Display a personalized greeting and credit
+                    userNameElement.innerText = `សួស្តី ${username}`;
+                    userCredit = credit; // Set the simulated credit
+                    // Updated to format the number with a comma separator
+                    userCreditElement.innerText = `$${userCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    // Update the profile picture
+                    profileImage.src = profilePicUrl || "https://placehold.co/40x40/cbd5e1/1e293b?text=រូបភាព";
+                } else {
+                    authButtonsContainer.classList.remove('hidden');
+                    userGreetingContainer.classList.add('hidden');
+                    userNameElement.innerText = '';
+                    userCredit = 0.00; // Reset credit on logout
+                    userCreditElement.innerText = '$0.00';
+                }
+            }
+
+            // Function to open the modal and set its title
+            function openModal(modalId, title) {
+                if (modalId === 'login-modal') {
+                    modalTitle.innerText = title;
+                    loginModal.classList.remove('hidden');
+                } else if (modalId === 'add-credit-modal') {
+                    addCreditModal.classList.remove('hidden');
+                }
+            }
+
+            // Event listener to show the login modal
+            loginButton.addEventListener('click', () => {
+                openModal('login-modal', 'ចូលគណនី');
+                // Customize the form for login
+                loginForm.querySelector('button[type="submit"]').innerText = 'ចូលគណនី';
+            });
+
+            // Event listener to show the sign up modal
+            signupButton.addEventListener('click', () => {
+                openModal('login-modal', 'ចុះឈ្មោះ');
+                // Customize the form for sign up
+                loginForm.querySelector('button[type="submit"]').innerText = 'ចុះឈ្មោះ';
+            });
+            
+            // Event listener for the new "Add Credit" button
+            addCreditButton.addEventListener('click', () => {
+                openModal('add-credit-modal', 'បញ្ចូលក្រេឌីត');
+            });
+
+
+            // Event listener to hide the login modal
+            closeModalButton.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+            });
+            
+            // Event listener to hide the new "Add Credit" modal
+            closeAddCreditModalButton.addEventListener('click', () => {
+                addCreditModal.classList.add('hidden');
+            }
+            );
+
+            // Event listener to hide the modal if user clicks on the overlay
+            loginModal.addEventListener('click', (event) => {
+                if (event.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+            });
+            
+            // Event listener to hide the new modal if user clicks on the overlay
+            addCreditModal.addEventListener('click', (event) => {
+                if (event.target === addCreditModal) {
+                    addCreditModal.classList.add('hidden');
+                }
+            });
+
+            // Event listener for form submission (simulated login)
+            loginForm.addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent the form from submitting normally
+                const username = usernameInput.value;
+                if (username) {
+                    // Simulate a successful login with the entered username and some default values
+                    const simulatedProfilePic = "https://placehold.co/40x40/1e293b/cbd5e1?text=" + username.charAt(0).toUpperCase();
+                    // Example with a large number to show the comma
+                    const simulatedCredit = 10000.50; 
+                    updateUI(true, username, simulatedProfilePic, simulatedCredit);
+                    loginModal.classList.add('hidden');
+                }
+            });
+            
+            // Event listener for the new "Add Credit" form submission
+            addCreditForm.addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevent the form from submitting normally
+                const creditAmountInput = document.getElementById('credit-amount-input');
+                const amount = parseFloat(creditAmountInput.value);
+
+                if (amount > 0) {
+                    userCredit += amount; // Add the new credit
+                    // Updated to format the number with a comma separator
+                    userCreditElement.innerText = `$${userCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    addCreditModal.classList.add('hidden'); // Close the modal
+                    creditAmountInput.value = ''; // Clear the input field
+                    // Optional: Show a success message
+                    console.log(`Credit added successfully! New balance: $${userCredit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+                }
+            });
+
+            // Event listener for the new logout button
+            logoutButton.addEventListener('click', () => {
+                updateUI(false);
+            });
+
+            // --- Profile Picture Uploader Logic ---
+            const fileInput = document.getElementById('fileInput');
+            const profileImage = document.getElementById('profileImage');
+
+            // Add event listener for the file input
+            fileInput.addEventListener('change', function(event) {
+                if (event.target.files && event.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        profileImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(event.target.files[0]);
+                }
+            });
+
+            // Add event listener to click on the profile image to open the file input
+            profileImage.addEventListener('click', function() {
+                fileInput.click();
+            });
+        });
+    </script>
+</body>
+</html>
